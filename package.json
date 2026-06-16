@@ -1,0 +1,37 @@
+{
+  "name": "@goonerlabs/ussd-router",
+  "version": "0.1.0",
+  "description": "A tiny, dependency-free state-machine router for Africa's Talking USSD apps.",
+  "keywords": [
+    "ussd",
+    "africas-talking",
+    "africastalking",
+    "ussd-router",
+    "state-machine",
+    "menu",
+    "ivr",
+    "africa",
+    "nigeria",
+    "fintech"
+  ],
+  "license": "MIT",
+  "author": "Owolabi Adeyemi (goonerlabs) <goonerlabs@gmail.com>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/goonerlabs/ussd-router.git"
+  },
+  "homepage": "https://github.com/goonerlabs/ussd-router#readme",
+  "bugs": "https://github.com/goonerlabs/ussd-router/issues",
+  "type": "commonjs",
+  "main": "src/index.js",
+  "types": "src/index.d.ts",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
