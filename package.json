@@ -22,6 +22,9 @@
   },
   "homepage": "https://github.com/goonerlabs/ussd-router#readme",
   "bugs": "https://github.com/goonerlabs/ussd-router/issues",
+  "publishConfig": {
+    "access": "public"
+  },
   "type": "commonjs",
   "main": "src/index.js",
   "types": "src/index.d.ts",
