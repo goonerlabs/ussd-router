@@ -140,25 +140,31 @@ function createRouter(options) {
    * @returns {Promise<string>}
    */
   async function handle(req) {
-    const body = req || {};
-    const inputs = parseInputs(body.text);
-    let current = start;
-    let lastInput = '';
+    try {
+      const body = req || {};
+      const inputs = parseInputs(body.text);
+      let current = start;
+      let lastInput = '';
 
-    for (let i = 0; i < inputs.length; i++) {
+      for (let i = 0; i < inputs.length; i++) {
+        const handler = resolve(current);
+        if (!handler) return END + 'Invalid session.';
+        const result = await handler(new Ctx(body, lastInput, inputs.slice(0, i)));
+        const t = step(result, inputs[i]);
+        if (t.terminal) return renderResult(t.result);
+        current = t.next;
+        lastInput = t.passInput ? inputs[i] : '';
+      }
+
       const handler = resolve(current);
-      if (!handler) return END + 'Invalid session.';
-      const result = await handler(new Ctx(body, lastInput, inputs.slice(0, i)));
-      const t = step(result, inputs[i]);
-      if (t.terminal) return renderResult(t.result);
-      current = t.next;
-      lastInput = t.passInput ? inputs[i] : '';
+      if (!handler) return END + 'Invalid option.';
+      const result = await handler(new Ctx(body, lastInput, inputs));
+      return renderResult(result);
+    } catch (err) {
+      // A throwing/ rejecting screen handler must still return a valid AT
+      // response (END ...) — otherwise the live telco session hangs.
+      return END + 'Something went wrong.';
     }
-
-    const handler = resolve(current);
-    if (!handler) return END + 'Invalid option.';
-    const result = await handler(new Ctx(body, lastInput, inputs));
-    return renderResult(result);
   }
 
   const router = { screen, handle, get start() { return start; } };
@@ -168,7 +174,12 @@ function createRouter(options) {
 /** Convenience Express handler: reads `req.body`, replies `text/plain`. */
 function expressHandler(router) {
   return async function ussd(req, res) {
-    const out = await router.handle(req.body || {});
+    let out;
+    try {
+      out = await router.handle(req.body || {});
+    } catch (err) {
+      out = END + 'Something went wrong.';
+    }
     res.set('Content-Type', 'text/plain');
     res.send(out);
   };

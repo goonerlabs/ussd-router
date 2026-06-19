@@ -35,7 +35,7 @@ export declare class Ctx {
   history: string[];
   con(text: string): ScreenResult;
   end(text: string): ScreenResult;
-  prompt(text: string, opts: { next: Next }): ScreenResult;
+  prompt(text: string, opts?: { next?: Next }): ScreenResult;
   menu(title: string, items: MenuItem[], opts?: MenuOpts): ScreenResult;
 }
 
