@@ -4,7 +4,7 @@ A tiny, **dependency-free** state-machine router for [Africa's Talking](https://
 
 USSD is stateless: Africa's Talking POSTs `{ sessionId, serviceCode, phoneNumber, text }` to your endpoint on every step, where `text` is the full `*`-joined trail of everything the user has entered so far (e.g. `"1*2*500"`). You reply with a plain-text body that starts with `CON ` (keep the session open) or `END ` (hang up).
 
-This router lets you declare your app as a set of **screens** and replays that trail through them on each request — so navigation is deterministic and you don't need a session store.
+This router lets you declare your app as a set of **screens** and replays that trail through them on each request — so you don't need a session store.
 
 ```
 npm install @goonerlabs/ussd-router
@@ -53,12 +53,24 @@ On every request the router starts at the entry screen and walks the input trail
 - a **prompt** sends the typed value to the `next` screen as `ctx.input`;
 - a **terminal** (`ctx.end`) closes the session.
 
-Because the trail is replayed from the start each time, your navigation screens (menus and prompts) should be side-effect-free; do the real work in terminal screens, which only run when reached.
+The router remembers the screens of a live session, in this process, for 10 minutes. This gives two protections:
+
+- A menu keeps the options that the user saw, even when the list behind it changes before the next step.
+- A repeated request of the same step gets the same reply, and the screen does not run again.
+
+**This memory does not survive a restart, and processes do not share it.** Then the trail is replayed from the start. So keep menus and prompts free of side effects, and protect each payment with a key that all processes share, for example with [`@goonerlabs/idempotency`](https://github.com/goonerlabs/idempotency) and the key `${ctx.sessionId}:${ctx.text}`. If you run more than one process, send each session to the same one, or build menus from data that cannot change during a session.
+
+Africa's Talking joins the inputs with `*`, so a `*` that the user types looks like two inputs. Do not ask for text that can contain `*`.
 
 ## API
 
-### `createRouter({ start? })`
-Creates a router. `start` is the entry screen name (default `"start"`).
+### `createRouter(options?)`
+| Option | Meaning |
+|---|---|
+| `start` | Entry screen name (default `"start"`) |
+| `sessionTtlMs` | How long the screens of a session are remembered (default 10 minutes) |
+| `onError` | Gets each error of a screen, also an unknown screen name (default: `console.error`). The user sees `END Something went wrong.` |
+| `now` | Clock function (default `Date.now`), injectable for tests |
 
 ### `router.screen(name, handler)`
 Registers a screen. `handler(ctx)` may be async and returns one of the `ctx` results below. Chainable.

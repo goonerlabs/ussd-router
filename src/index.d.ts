@@ -29,7 +29,7 @@ export declare class Ctx {
   phoneNumber?: string;
   serviceCode?: string;
   text: string;
-  /** The value the user entered to arrive at this screen. */
+  /** What the user entered to reach this screen: a menu pick or typed text. */
   input: string;
   /** Every input entered so far, in order. */
   history: string[];
@@ -45,7 +45,18 @@ export interface Router {
   readonly start: string;
 }
 
-export declare function createRouter(options?: { start?: string }): Router;
+export interface RouterOptions {
+  /** Entry screen name (default "start"). */
+  start?: string;
+  /** How long the screens of a session are remembered, in ms (default 10 minutes). */
+  sessionTtlMs?: number;
+  /** Gets each error of a screen (default: console.error). */
+  onError?: (error: unknown) => void;
+  /** Injectable clock (default: Date.now). */
+  now?: () => number;
+}
+
+export declare function createRouter(options?: RouterOptions): Router;
 export declare function expressHandler(
   router: Router
 ): (req: { body?: UssdRequest }, res: { set(k: string, v: string): unknown; send(b: string): unknown }) => Promise<void>;
